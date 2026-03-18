@@ -2,6 +2,7 @@ package com.submission;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,6 +20,29 @@ public class StreamUtilsTest
     @BeforeEach
     public void setUp() {
         streamUtils = new StreamUtils();
+    }
+
+    @Test
+    @DisplayName("Should handle large input without failing")
+    public void testLargeEqualInput() {
+        Stream<String> largeStream = Stream.generate(() -> "fill").limit(1_000_000);
+
+        List<String> result = streamUtils.findDuplicates(largeStream).toList();
+
+        assertEquals(1, result.size());
+        assertEquals("fill", result.get(0));
+    }
+
+    @Test
+    @DisplayName("Should handle large unique input with multiple duplicates")
+    public void testLargeUniqueInput() {
+        Stream<Integer> largeUniqueStream = Stream.concat(
+            Stream.of(100, 1, 100),
+            IntStream.range(0, 1_000_000).boxed());
+
+        List<Integer> result = streamUtils.findDuplicates(largeUniqueStream).toList();
+
+        assertEquals(List.of(100, 1), result);
     }
 
     @Test
